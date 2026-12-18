@@ -1,11 +1,13 @@
 #TDM Milieux Poreux
 from random import random
-
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.integrate import odeint
 from scipy.optimize import curve_fit
 import pandas as pd
+import os
+
+os.makedirs("img", exist_ok=True)
 
 L = 0.02
 a_total_geom1 = L * 0.01
@@ -13,7 +15,7 @@ rho = 1
 mu = 0.2
 C0 = 0.5
 Re = np.array([0.001,0.01,0.1,1,2,5,10,20,50,100,150,200,400])
-
+g = 9.81
 
 # ----------------------------------------------------------------------------
 # GEOM 1
@@ -45,7 +47,7 @@ plt.xlabel(r"$Re$")
 plt.ylabel(r"$\Delta P\, (Pa)$")
 plt.legend()
 plt.grid()
-plt.savefig("question4_geom1.png")
+plt.savefig("img/00_geom1_delta_P_equivalent_P_inlet.png")
 plt.close()
 
 
@@ -77,16 +79,6 @@ Uin_geom2 = Re * mu_geom2 / (rho_geom2 * d_obstacle_geom2)
 
 deltaP_geom2 = - np.array([7433.4,74335,7.4349e+5,7.4626e+6,1.5036e+7,3.8844e+7,8.3020e+7, 1.8762e+8,6.1257e+8,1.6447e+9,3.0996e+9,4.9742e+9,1.6934e+10])
 
-
-plt.figure(figsize=(10, 6))
-plt.plot(Re, deltaP_geom2, color="blue", linewidth=2, label=r"$\Delta P(Re)$")
-plt.xlabel(r"$Re$")
-plt.ylabel(r"$\Delta P\, (Pa)$")
-plt.legend()
-plt.grid()
-plt.savefig("question4_geom2.png")
-plt.close()
-
 # ----------------------------------------------------------------------------
 # GEOM 3
 # ----------------------------------------------------------------------------
@@ -112,102 +104,106 @@ Uin_geom3 = Re * mu / (rho * d_obstacle_geom3)
 
 deltaP_geom3 = - np.array([9162.5,9162.5,9.1633e+5,9.1819e+6,1.8450e+7,4.7325e+7,1.0038e+8,2.2456e8,7.2148e8,1.9153e+9,3.5796e+9,5.7330e+9,1.9773e10])
 
-plt.figure(figsize=(10, 6))
-plt.plot(Re, deltaP_geom3, color="blue", linewidth=2, label=r"$\Delta P(Re)$")
-plt.xlabel(r"$Re$")
-plt.ylabel(r"$\Delta P\, (Pa)$")
-plt.legend()
-plt.grid()
-plt.savefig("question4_geom3.png")
-plt.close()
-
 # ----------------------------------------------------------------------------
-# On a les images ???
+# 4.3 Analyse des résultats
 # ----------------------------------------------------------------------------
-
 
 plt.figure(figsize=(10, 6))
 plt.plot(Re[:6], deltaP_geom1[:6], color="blue", marker = "x", linewidth=2, label = "geom1")
 plt.plot(Re[:6], deltaP_geom2[:6], color="red", marker = "x", linewidth=2, label = "geom2")
 plt.plot(Re[:6], deltaP_geom3[:6], color="green", marker = "x", linewidth=2, label = "geom3")
-plt.xscale('log')
 plt.xlabel(r"$Re$")
 plt.ylabel(r"$\Delta P\, (Pa)$")
 plt.legend()
 plt.grid()
-plt.savefig("question4_Re_inf_10.png")
+plt.savefig("img/01_Re_inf_10_P_lineaire_en_Re_regime_darceen.png")
 plt.close()
 
 plt.figure(figsize=(10, 6))
-
 plt.plot(Re[6:], deltaP_geom1[6:], color="blue", marker = "x", linewidth=2, label = "geom1")
 plt.plot(Re[6:], deltaP_geom2[6:], color="red", marker = "x", linewidth=2, label = "geom2")
 plt.plot(Re[6:], deltaP_geom3[6:], color="green", marker = "x", linewidth=2, label = "geom3")
-plt.xscale('log')
 plt.xlabel(r"$Re$")
 plt.ylabel(r"$\Delta P\, (Pa)$")
 plt.legend()
 plt.grid()
-plt.savefig("question4_Re_sup_10.png")
+plt.savefig("img/02_Re_sup_10_P_pas_lineaire_en_Re.png")
 plt.close()
 
 plt.figure(figsize=(10, 6))
-
 plt.plot(Re, deltaP_geom1, color="blue", marker = "x", linewidth=2, label = "geom1")
 plt.plot(Re, deltaP_geom2, color="red", marker = "x", linewidth=2, label = "geom2")
 plt.plot(Re, deltaP_geom3, color="green", marker = "x", linewidth=2, label = "geom3")
+plt.xscale('log')
 plt.xlabel(r"$Re$")
 plt.ylabel(r"$\Delta P\, (Pa)$")
 plt.legend()
 plt.grid()
-plt.savefig("question4.png")
+plt.savefig("img/03_P_en_fct_Re.png")
 plt.close()
 
 # ----------------------------------------------------------------------------
-# k Darcy -> ...
+# Pérmabilité avec la loi de Darcy dans la zone darcéen
 # ----------------------------------------------------------------------------
 
-A1_geom1 = np.linalg.lstsq(Uin_geom1[6:].reshape(-1, 1), -deltaP_geom1[6:]/L, rcond=None)[0][0]
-A1_geom2 = np.linalg.lstsq(Uin_geom1[6:].reshape(-1, 1), -deltaP_geom2[6:]/L, rcond=None)[0][0]
-A1_geom3 = np.linalg.lstsq(Uin_geom1[6:].reshape(-1, 1), -deltaP_geom3[6:]/L, rcond=None)[0][0]
-k1_geom1 = mu / A1_geom1
-k1_geom2 = mu / A1_geom2
-k1_geom3 = mu / A1_geom3
+# juste la regression linéaire mais avec des matrices
+A_darcy_geom1 = np.linalg.lstsq(Uin_geom1[6:].reshape(-1, 1), -deltaP_geom1[6:] /L, rcond=None)[0][0]
+A_darcy_geom2 = np.linalg.lstsq(Uin_geom1[6:].reshape(-1, 1), -deltaP_geom2[6:] /L, rcond=None)[0][0]
+A_darcy_geom3 = np.linalg.lstsq(Uin_geom1[6:].reshape(-1, 1), -deltaP_geom3[6:] /L, rcond=None)[0][0]
 
-# ----------------------------------------------------------------------------
-# Question 4...
-# ----------------------------------------------------------------------------
+k_darcy_geom1 = mu / A_darcy_geom1
+k_darcy_geom2 = mu / A_darcy_geom2
+k_darcy_geom3 = mu / A_darcy_geom3
 
-M_geom1 = np.column_stack((Uin_geom1[6:], Uin_geom1[6:]**2))
-M_geom2 = np.column_stack((Uin_geom2[6:], Uin_geom2[6:]**2))
-M_geom3 = np.column_stack((Uin_geom3[6:], Uin_geom3[6:]**2))
-
-A_geom1, B_geom1 = np.linalg.lstsq(M_geom1, -deltaP_geom1[6:]/L, rcond=None)[0]
-A_geom2, B_geom2 = np.linalg.lstsq(M_geom1, -deltaP_geom1[6:]/L, rcond=None)[0]
-A_geom3, B_geom3 = np.linalg.lstsq(M_geom1, -deltaP_geom1[6:]/L, rcond=None)[0]
-
-k_geom1 = mu / A_geom1
-k_geom2 = mu / A_geom2
-k_geom3 = mu / A_geom3
-
-beta_geom1 = B_geom1 / rho
-beta_geom2 = B_geom2 / rho
-beta_geom3 = B_geom3 / rho
-
-deltaP_darcy_geom1 = mu/k1_geom1 * Uin_geom1 * L
-
-ratio = deltaP_geom1/deltaP_darcy_geom1
-
+delta_P_darcy_geom1 = - L * mu / k_darcy_geom1 * Uin_geom1
+delta_P_darcy_geom2 = - L * mu / k_darcy_geom2 * Uin_geom2
+delta_P_darcy_geom3 = - L * mu / k_darcy_geom3 * Uin_geom3
 
 plt.figure(figsize=(10, 6))
-
-plt.plot(Re, ratio, color="blue", marker = "x", linewidth=2, label = "ratio")
+plt.plot(Re, delta_P_darcy_geom1, color="blue", linewidth=1, label=rf"$k_{{\mathrm{{Forchheimer}}}} = {k_darcy_geom1}$")
+plt.plot(Re, delta_P_darcy_geom2, color="red", linewidth=1, label=rf"$k_{{\mathrm{{Forchheimer}}}} = {k_darcy_geom2}$")
+plt.plot(Re, delta_P_darcy_geom3, color="green", linewidth=1, label=rf"$k_{{\mathrm{{Forchheimer}}}} = {k_darcy_geom3}$")
 plt.xscale('log')
 plt.xlabel(r"$Re$")
-plt.ylabel(r"$ratio$")
+plt.ylabel(r"$\Delta P$")
 plt.legend()
 plt.grid()
-plt.savefig("question4_Rratio.png")
+plt.savefig("img/04_delta_P_darcy_forchheimer.png")
+plt.close()
+
+# ----------------------------------------------------------------------------
+# Pérmabilité avec la relation de Darcy Forchheimer
+# ----------------------------------------------------------------------------
+
+M_forchheimer_geom1 = np.column_stack((Uin_geom1, Uin_geom1**2))
+M_forchheimer_geom2 = np.column_stack((Uin_geom2, Uin_geom2**2))
+M_forchheimer_geom3 = np.column_stack((Uin_geom3, Uin_geom3**2))
+
+A_forchheimer_geom1, B_forchheimer_geom1 = np.linalg.lstsq(M_forchheimer_geom1, -deltaP_geom1/L, rcond=None)[0]
+A_forchheimer_geom2, B_forchheimer_geom2 = np.linalg.lstsq(M_forchheimer_geom1, -deltaP_geom1/L, rcond=None)[0]
+A_forchheimer_geom3, B_forchheimer_geom3 = np.linalg.lstsq(M_forchheimer_geom1, -deltaP_geom1/L, rcond=None)[0]
+
+k_forchheimer_geom1 = mu / A_forchheimer_geom1
+k_forchheimer_geom2 = mu / A_forchheimer_geom2
+k_forchheimer_geom3 = mu / A_forchheimer_geom3
+beta_forchheimer_geom1 = B_forchheimer_geom1 / rho
+beta_forchheimer_geom2 = B_forchheimer_geom2 / rho
+beta_forchheimer_geom3 = B_forchheimer_geom3 / rho
+
+delta_P_forchheimer_geom1 = - L * (mu/k_forchheimer_geom1 * Uin_geom1 + beta_forchheimer_geom1 * rho * Uin_geom1**2)
+delta_P_forchheimer_geom2 = - L * (mu/k_forchheimer_geom2 * Uin_geom2 + beta_forchheimer_geom2 * rho * Uin_geom2**2)
+delta_P_forchheimer_geom3 = - L * (mu/k_forchheimer_geom3 * Uin_geom3 + beta_forchheimer_geom3 * rho * Uin_geom3**2)
+
+plt.figure(figsize=(10, 6))
+plt.plot(Re, delta_P_forchheimer_geom1, color="blue", linewidth=1, label=rf"$k_{{\mathrm{{Forchheimer}}}} = {k_forchheimer_geom1:.3e}$")
+plt.plot(Re, delta_P_forchheimer_geom2, color="red", linewidth=1, label=rf"$k_{{\mathrm{{Forchheimer}}}} = {k_forchheimer_geom2:.3e}$")
+plt.plot(Re, delta_P_forchheimer_geom3, color="green", linewidth=1, label=rf"$k_{{\mathrm{{Forchheimer}}}} = {k_forchheimer_geom3:.3e}$")
+plt.xscale('log')
+plt.xlabel(r"$Re$")
+plt.ylabel(r"$\Delta P$")
+plt.legend()
+plt.grid()
+plt.savefig("img/05_delta_P_darcy_forchheimer.png")
 plt.close()
 
 # ----------------------------------------------------------------------------
@@ -216,13 +212,48 @@ plt.close()
 
 tableau_k = pd.DataFrame(
     {
-        "Geom 1": [k1_geom1, k_carman_geom1, k_kozeny_geom1],
-        "Geom 2": [k1_geom2, k_carman_geom2, k_kozeny_geom2],
-        "Geom 3": [k1_geom3, k_carman_geom3, k_kozeny_geom3],
+        "Geom 1": [k_kozeny_geom1, k_carman_geom1, k_darcy_geom1, k_forchheimer_geom1],
+        "Geom 2": [k_kozeny_geom2, k_carman_geom2, k_darcy_geom2, k_forchheimer_geom2],
+        "Geom 3": [k_kozeny_geom3, k_carman_geom3, k_darcy_geom3, k_forchheimer_geom3],
     },
-    index=["Darcy", "Carman", "Kozeny"],
+    index=["Kozeny","Carman","Darcy","Darcy Forchheimer"],
 )
 
 pd.set_option("display.float_format", "{:.3e}".format)
 print("\nPerméabilité k (m²)")
 print(tableau_k)
+
+# ----------------------------------------------------------------------------
+# Comparaison Loi Darcy et relation de Darcy Forchheimer
+# ----------------------------------------------------------------------------
+
+F_d_geom1 = deltaP_geom1 / delta_P_forchheimer_geom1
+F_d_geom2 = deltaP_geom2 / delta_P_forchheimer_geom2
+F_d_geom3 = deltaP_geom3 / delta_P_forchheimer_geom3
+
+
+plt.figure(figsize=(10, 6))
+plt.plot(Re, F_d_geom1, color="blue", linewidth=1, label =rf"$k_{{\mathrm{{Forchheimer}}}} = {k_forchheimer_geom1:.3e}$")
+plt.plot(Re, F_d_geom2, color="red", linewidth=1, label =rf"$k_{{\mathrm{{Forchheimer}}}} = {k_forchheimer_geom2:.3e}$")
+plt.plot(Re, F_d_geom3, color="green", linewidth=1, label =rf"$k_{{\mathrm{{Forchheimer}}}} = {k_forchheimer_geom3:.3e}$")
+plt.xscale('log')
+plt.xlabel(r"$Re$")
+plt.ylabel(rf"$ F_d = \Delta P_{{\mathrm{{Numérique}}}}/\Delta P_{{\mathrm{{Darcy-Forchheimer}}}}$")
+plt.legend()
+plt.grid()
+plt.savefig("img/06_Rratio_numerique_sur_forchheimer.png")
+plt.close()
+
+# ----------------------------------------------------------------------------
+# Comparaison Milieu Sandwich
+# ----------------------------------------------------------------------------
+
+Grand_k_geom1 = rho * g * k_darcy_geom1 / mu
+Grand_k_geom2 = rho * g * k_darcy_geom2 / mu
+Grand_k_geom3 = rho * g * k_darcy_geom3 / mu
+
+Grand_k_barbar_parallele = 0.01 * (Grand_k_geom1 + Grand_k_geom2 + Grand_k_geom3) / 0.03
+
+Petit_k_barbar_parallele = Grand_k_barbar_parallele * mu / (rho * g)
+
+print("k_barbar_parallele", Petit_k_barbar_parallele)
