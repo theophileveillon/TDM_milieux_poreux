@@ -109,9 +109,9 @@ deltaP_geom3 = - np.array([9162.5,9162.5,9.1633e+5,9.1819e+6,1.8450e+7,4.7325e+7
 # ----------------------------------------------------------------------------
 
 plt.figure(figsize=(10, 6))
-plt.plot(Re[:6], deltaP_geom1[:6], color="blue", marker = "x", linewidth=2, label = "geom1")
-plt.plot(Re[:6], deltaP_geom2[:6], color="red", marker = "x", linewidth=2, label = "geom2")
-plt.plot(Re[:6], deltaP_geom3[:6], color="green", marker = "x", linewidth=2, label = "geom3")
+plt.plot(Re[:6], deltaP_geom1[:6], color="blue", marker = "x", linewidth=1.5, label = "geom1")
+plt.plot(Re[:6], deltaP_geom2[:6], color="red", marker = "x", linewidth=1.5, label = "geom2")
+plt.plot(Re[:6], deltaP_geom3[:6], color="green", marker = "x", linewidth=1.5, label = "geom3")
 plt.xlabel(r"$Re$")
 plt.ylabel(r"$\Delta P\, (Pa)$")
 plt.legend()
@@ -120,9 +120,9 @@ plt.savefig("img/01_Re_inf_10_P_lineaire_en_Re_regime_darceen.png")
 plt.close()
 
 plt.figure(figsize=(10, 6))
-plt.plot(Re[6:], deltaP_geom1[6:], color="blue", marker = "x", linewidth=2, label = "geom1")
-plt.plot(Re[6:], deltaP_geom2[6:], color="red", marker = "x", linewidth=2, label = "geom2")
-plt.plot(Re[6:], deltaP_geom3[6:], color="green", marker = "x", linewidth=2, label = "geom3")
+plt.plot(Re[6:], deltaP_geom1[6:], color="blue", marker = "x", linewidth=1.5, label = "geom1")
+plt.plot(Re[6:], deltaP_geom2[6:], color="red", marker = "x", linewidth=1.5, label = "geom2")
+plt.plot(Re[6:], deltaP_geom3[6:], color="green", marker = "x", linewidth=1.5, label = "geom3")
 plt.xlabel(r"$Re$")
 plt.ylabel(r"$\Delta P\, (Pa)$")
 plt.legend()
@@ -131,9 +131,9 @@ plt.savefig("img/02_Re_sup_10_P_pas_lineaire_en_Re.png")
 plt.close()
 
 plt.figure(figsize=(10, 6))
-plt.plot(Re, deltaP_geom1, color="blue", marker = "x", linewidth=2, label = "geom1")
-plt.plot(Re, deltaP_geom2, color="red", marker = "x", linewidth=2, label = "geom2")
-plt.plot(Re, deltaP_geom3, color="green", marker = "x", linewidth=2, label = "geom3")
+plt.plot(Re, deltaP_geom1, color="blue", linewidth=1.5, label = "geom1")
+plt.plot(Re, deltaP_geom2, color="red", linewidth=1.5, label = "geom2")
+plt.plot(Re, deltaP_geom3, color="green", linewidth=1.5, label = "geom3")
 plt.xscale('log')
 plt.xlabel(r"$Re$")
 plt.ylabel(r"$\Delta P\, (Pa)$")
@@ -160,15 +160,15 @@ delta_P_darcy_geom2 = - L * mu / k_darcy_geom2 * Uin_geom2
 delta_P_darcy_geom3 = - L * mu / k_darcy_geom3 * Uin_geom3
 
 plt.figure(figsize=(10, 6))
-plt.plot(Re, delta_P_darcy_geom1, color="blue", linewidth=1, label=rf"$k_{{\mathrm{{Forchheimer}}}} = {k_darcy_geom1}$")
-plt.plot(Re, delta_P_darcy_geom2, color="red", linewidth=1, label=rf"$k_{{\mathrm{{Forchheimer}}}} = {k_darcy_geom2}$")
-plt.plot(Re, delta_P_darcy_geom3, color="green", linewidth=1, label=rf"$k_{{\mathrm{{Forchheimer}}}} = {k_darcy_geom3}$")
+plt.plot(Re, delta_P_darcy_geom1, color="blue", linewidth=1.5, label=rf"$k_{{\mathrm{{Darcy}}}} = {k_darcy_geom1}$")
+plt.plot(Re, delta_P_darcy_geom2, color="red", linewidth=1.5, label=rf"$k_{{\mathrm{{Darcy}}}} = {k_darcy_geom2}$")
+plt.plot(Re, delta_P_darcy_geom3, color="green", linewidth=1.5, label=rf"$k_{{\mathrm{{Darcy}}}} = {k_darcy_geom3}$")
 plt.xscale('log')
 plt.xlabel(r"$Re$")
 plt.ylabel(r"$\Delta P$")
 plt.legend()
 plt.grid()
-plt.savefig("img/04_delta_P_darcy_forchheimer.png")
+plt.savefig("img/04_delta_P_darcy.png")
 plt.close()
 
 # ----------------------------------------------------------------------------
@@ -180,8 +180,8 @@ M_forchheimer_geom2 = np.column_stack((Uin_geom2, Uin_geom2**2))
 M_forchheimer_geom3 = np.column_stack((Uin_geom3, Uin_geom3**2))
 
 A_forchheimer_geom1, B_forchheimer_geom1 = np.linalg.lstsq(M_forchheimer_geom1, -deltaP_geom1/L, rcond=None)[0]
-A_forchheimer_geom2, B_forchheimer_geom2 = np.linalg.lstsq(M_forchheimer_geom1, -deltaP_geom1/L, rcond=None)[0]
-A_forchheimer_geom3, B_forchheimer_geom3 = np.linalg.lstsq(M_forchheimer_geom1, -deltaP_geom1/L, rcond=None)[0]
+A_forchheimer_geom2, B_forchheimer_geom2 = np.linalg.lstsq(M_forchheimer_geom2, -deltaP_geom2/L, rcond=None)[0]
+A_forchheimer_geom3, B_forchheimer_geom3 = np.linalg.lstsq(M_forchheimer_geom3, -deltaP_geom3/L, rcond=None)[0]
 
 k_forchheimer_geom1 = mu / A_forchheimer_geom1
 k_forchheimer_geom2 = mu / A_forchheimer_geom2
@@ -195,9 +195,9 @@ delta_P_forchheimer_geom2 = - L * (mu/k_forchheimer_geom2 * Uin_geom2 + beta_for
 delta_P_forchheimer_geom3 = - L * (mu/k_forchheimer_geom3 * Uin_geom3 + beta_forchheimer_geom3 * rho * Uin_geom3**2)
 
 plt.figure(figsize=(10, 6))
-plt.plot(Re, delta_P_forchheimer_geom1, color="blue", linewidth=1, label=rf"$k_{{\mathrm{{Forchheimer}}}} = {k_forchheimer_geom1:.3e}$")
-plt.plot(Re, delta_P_forchheimer_geom2, color="red", linewidth=1, label=rf"$k_{{\mathrm{{Forchheimer}}}} = {k_forchheimer_geom2:.3e}$")
-plt.plot(Re, delta_P_forchheimer_geom3, color="green", linewidth=1, label=rf"$k_{{\mathrm{{Forchheimer}}}} = {k_forchheimer_geom3:.3e}$")
+plt.plot(Re, delta_P_forchheimer_geom1, color="blue", linewidth=1.5, label=rf"$k_{{\mathrm{{Forchheimer}}}} = {k_forchheimer_geom1:.3e}$")
+plt.plot(Re, delta_P_forchheimer_geom2, color="red", linewidth=1.5, label=rf"$k_{{\mathrm{{Forchheimer}}}} = {k_forchheimer_geom2:.3e}$")
+plt.plot(Re, delta_P_forchheimer_geom3, color="green", linewidth=1.5, label=rf"$k_{{\mathrm{{Forchheimer}}}} = {k_forchheimer_geom3:.3e}$")
 plt.xscale('log')
 plt.xlabel(r"$Re$")
 plt.ylabel(r"$\Delta P$")
@@ -227,15 +227,20 @@ print(tableau_k)
 # Comparaison Loi Darcy et relation de Darcy Forchheimer
 # ----------------------------------------------------------------------------
 
-F_d_geom1 = deltaP_geom1 / delta_P_forchheimer_geom1
-F_d_geom2 = deltaP_geom2 / delta_P_forchheimer_geom2
-F_d_geom3 = deltaP_geom3 / delta_P_forchheimer_geom3
-
+F_d_darcy_geom1 = deltaP_geom1 / delta_P_darcy_geom1
+F_d_darcy_geom2 = deltaP_geom2 / delta_P_darcy_geom2
+F_d_darcy_geom3 = deltaP_geom3 / delta_P_darcy_geom3
+F_d_forchheimer_geom1 = deltaP_geom1 / delta_P_forchheimer_geom1
+F_d_forchheimer_geom2 = deltaP_geom2 / delta_P_forchheimer_geom2
+F_d_forchheimer_geom3 = deltaP_geom3 / delta_P_forchheimer_geom3
 
 plt.figure(figsize=(10, 6))
-plt.plot(Re, F_d_geom1, color="blue", linewidth=1, label =rf"$k_{{\mathrm{{Forchheimer}}}} = {k_forchheimer_geom1:.3e}$")
-plt.plot(Re, F_d_geom2, color="red", linewidth=1, label =rf"$k_{{\mathrm{{Forchheimer}}}} = {k_forchheimer_geom2:.3e}$")
-plt.plot(Re, F_d_geom3, color="green", linewidth=1, label =rf"$k_{{\mathrm{{Forchheimer}}}} = {k_forchheimer_geom3:.3e}$")
+plt.plot(Re, F_d_forchheimer_geom1, color="blue", linewidth=1.5, label ="Geom 1")
+plt.plot(Re, F_d_forchheimer_geom2, color="red", linewidth=1.5, label ="Geom 2")
+plt.plot(Re, F_d_forchheimer_geom3, color="green", linewidth=1.5, label ="Geom 3")
+plt.plot(Re, F_d_forchheimer_geom1, color="blue", linewidth=1.5, label ="Geom 1")
+plt.plot(Re, F_d_forchheimer_geom2, color="red", linewidth=1.5, label ="Geom 2")
+plt.plot(Re, F_d_forchheimer_geom3, color="green", linewidth=1.5, label ="Geom 3")
 plt.xscale('log')
 plt.xlabel(r"$Re$")
 plt.ylabel(rf"$ F_d = \Delta P_{{\mathrm{{Numérique}}}}/\Delta P_{{\mathrm{{Darcy-Forchheimer}}}}$")
